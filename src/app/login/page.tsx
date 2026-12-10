@@ -56,14 +56,20 @@ export default function LoginPage() {
           ← Volver al catálogo
         </a>
         <header className="mb-7 mt-6">
-          <p className="text-sm font-semibold uppercase tracking-wide text-leaf">Administración</p>
+          <p className="text-sm font-semibold uppercase tracking-wide text-leaf">Acceso de administración</p>
           <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight">Iniciar sesión</h1>
-          <p className="mt-2 text-muted">Ingresa con una cuenta administradora para registrar flores.</p>
+          <p className="mt-2 text-muted">
+            Ingresa con una cuenta administradora o una florería con permiso high para registrar flores.
+          </p>
         </header>
 
         <form onSubmit={handleSubmit} className="space-y-5">
+          <p className="rounded-lg bg-background p-3 text-sm text-muted">
+            Puedes usar tu nombre de usuario/correo de administrador o el nombre y contraseña de tu florería.
+          </p>
+
           <label className="block text-sm font-medium" htmlFor="identifier">
-            Usuario o correo electrónico
+            Usuario, correo o nombre de florería
             <input
               id="identifier"
               name="identifier"

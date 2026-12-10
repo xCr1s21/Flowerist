@@ -25,9 +25,14 @@ export function FloristSessionActions({ authenticated }: { authenticated: boolea
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
       {authenticated ? (
-        <button type="button" onClick={logout} className="font-semibold text-berry hover:underline">
-          Cerrar sesión de florería
-        </button>
+        <>
+          <Link href="/admin" className="font-semibold text-berry hover:underline">
+            Registrar una flor
+          </Link>
+          <button type="button" onClick={logout} className="font-semibold text-berry hover:underline">
+            Cerrar sesión de florería
+          </button>
+        </>
       ) : (
         <>
           <Link href="/florist/login" className="font-semibold text-berry hover:underline">

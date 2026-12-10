@@ -14,7 +14,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-export function AdminFlowerForm() {
+export function AdminFlowerForm({ isFloristSession = false }: { isFloristSession?: boolean }) {
   const router = useRouter();
   const [slug, setSlug] = useState("");
   const [name, setName] = useState("");
@@ -53,7 +53,7 @@ export function AdminFlowerForm() {
 
       if (!response.ok) {
         if (response.status === 401) {
-          router.replace("/login");
+          router.replace(isFloristSession ? "/florist/login" : "/login");
           return;
         }
         const message = isRecord(data) && typeof data.error === "string"
@@ -108,7 +108,7 @@ export function AdminFlowerForm() {
       const data: unknown = await response.json();
       if (!response.ok) {
         if (response.status === 401) {
-          router.replace("/login");
+          router.replace(isFloristSession ? "/florist/login" : "/login");
           return;
         }
         const message =
@@ -136,12 +136,15 @@ export function AdminFlowerForm() {
 
   async function handleLogout() {
     try {
-      const response = await fetch("/api/auth/logout", { method: "POST" });
+      const response = await fetch(
+        isFloristSession ? "/api/auth/florist/logout" : "/api/auth/logout",
+        { method: "POST" },
+      );
       if (!response.ok) {
         setError("No se pudo cerrar la sesión. Inténtalo nuevamente.");
         return;
       }
-      router.replace("/login");
+      router.replace(isFloristSession ? "/" : "/login");
     } catch {
       setError("No se pudo cerrar la sesión. Inténtalo nuevamente.");
     }
@@ -151,7 +154,9 @@ export function AdminFlowerForm() {
     <>
       <div className="mb-8 flex items-start justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wide text-leaf">Administración</p>
+          <p className="text-sm font-semibold uppercase tracking-wide text-leaf">
+            {isFloristSession ? "Florería · rango high" : "Administración"}
+          </p>
           <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight">Registrar una flor</h1>
           <p className="mt-2 text-muted">Completa los datos de la flor para agregarla al catálogo.</p>
         </div>

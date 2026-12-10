@@ -39,7 +39,9 @@ function getSignature(parameters: Record<string, string>, apiSecret: string) {
 }
 
 export async function POST(request: NextRequest) {
-  const token = request.cookies.get("flower_admin_token")?.value;
+  const adminToken = request.cookies.get("flower_admin_token")?.value;
+  const token = adminToken ?? request.cookies.get("flower_florist_token")?.value;
+  const tokenCookie = adminToken ? "flower_admin_token" : "flower_florist_token";
   if (!token) {
     return NextResponse.json({ error: "Tu sesión terminó. Inicia sesión nuevamente." }, { status: 401 });
   }
@@ -72,7 +74,7 @@ export async function POST(request: NextRequest) {
         { status },
       );
       if (status === 401) {
-        response.cookies.set("flower_admin_token", "", {
+        response.cookies.set(tokenCookie, "", {
           httpOnly: true,
           secure: process.env.NODE_ENV === "production",
           sameSite: "strict",

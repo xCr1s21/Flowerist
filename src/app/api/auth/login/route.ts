@@ -39,52 +39,121 @@ export async function POST(request: Request) {
   }
 
   try {
-    const upstream = await fetch(getEndpoint("FLOWERS_LOGIN_URL"), {
+    const credentials = {
+      identifier: body.identifier.trim(),
+      password: body.password,
+    };
+    const adminResponse = await fetch(getEndpoint("FLOWERS_LOGIN_URL"), {
       method: "POST",
       headers: { Accept: "application/json", "Content-Type": "application/json" },
-      body: JSON.stringify({
-        identifier: body.identifier.trim(),
-        password: body.password,
-      }),
+      body: JSON.stringify(credentials),
       cache: "no-store",
     });
 
-    const text = await upstream.text();
-    let data: unknown;
+    const adminText = await adminResponse.text();
+    let adminData: unknown;
     try {
-      data = text ? JSON.parse(text) : null;
+      adminData = adminText ? JSON.parse(adminText) : null;
     } catch {
-      data = null;
+      adminData = null;
     }
 
-    if (!upstream.ok) {
+    if (!adminResponse.ok && adminResponse.status !== 401) {
       return NextResponse.json(
-        { error: responseMessage(data) ?? "No se pudo iniciar sesión." },
-        { status: upstream.status >= 400 && upstream.status < 500 ? upstream.status : 502 },
+        { error: responseMessage(adminData) ?? "No se pudo iniciar sesión." },
+        { status: adminResponse.status >= 400 && adminResponse.status < 500 ? adminResponse.status : 502 },
       );
     }
 
-    if (!isRecord(data) || typeof data.token !== "string" || !data.token.trim() || !isRecord(data.user)) {
+    if (
+      adminResponse.ok &&
+      (!isRecord(adminData) || typeof adminData.token !== "string" || !adminData.token.trim() || !isRecord(adminData.user))
+    ) {
       return NextResponse.json(
         { error: "El backend devolvió una respuesta de acceso inválida." },
         { status: 502 },
       );
     }
 
-    if (data.user.role !== "admin") {
+    if (
+      adminResponse.ok &&
+      isRecord(adminData) &&
+      typeof adminData.token === "string" &&
+      isRecord(adminData.user) &&
+      adminData.user.role === "admin"
+    ) {
+      const response = NextResponse.json({ ok: true, role: "admin" });
+      response.cookies.set("flower_admin_token", adminData.token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "strict",
+        path: "/",
+        maxAge: 60 * 60,
+      });
+      response.cookies.set("flower_florist_token", "", {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "strict",
+        path: "/",
+        maxAge: 0,
+      });
+      return response;
+    }
+
+    const floristResponse = await fetch(getEndpoint("FLOWERS_FLORIST_LOGIN_URL"), {
+      method: "POST",
+      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify({ name: credentials.identifier, password: credentials.password }),
+      cache: "no-store",
+    });
+    const floristText = await floristResponse.text();
+    let floristData: unknown;
+    try {
+      floristData = floristText ? JSON.parse(floristText) : null;
+    } catch {
+      floristData = null;
+    }
+
+    if (!floristResponse.ok) {
       return NextResponse.json(
-        { error: "Esta cuenta no tiene permisos de administrador." },
+        { error: responseMessage(floristData) ?? "Credenciales inválidas." },
+        { status: floristResponse.status >= 400 && floristResponse.status < 500 ? floristResponse.status : 502 },
+      );
+    }
+
+    if (
+      !isRecord(floristData) ||
+      typeof floristData.token !== "string" ||
+      !floristData.token.trim() ||
+      !isRecord(floristData.florist)
+    ) {
+      return NextResponse.json(
+        { error: "El backend devolvió una respuesta de florería inválida." },
+        { status: 502 },
+      );
+    }
+
+    if (floristData.florist.permissions !== "high") {
+      return NextResponse.json(
+        { error: "Tu florería necesita permiso high para registrar flores. Solicita que un administrador actualice tu permiso." },
         { status: 403 },
       );
     }
 
-    const response = NextResponse.json({ ok: true });
-    response.cookies.set("flower_admin_token", data.token, {
+    const response = NextResponse.json({ ok: true, role: "florist" });
+    response.cookies.set("flower_florist_token", floristData.token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "strict",
       path: "/",
-      maxAge: 60 * 60,
+      maxAge: 60 * 60 * 24 * 7,
+    });
+    response.cookies.set("flower_admin_token", "", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      path: "/",
+      maxAge: 0,
     });
     return response;
   } catch (error) {
