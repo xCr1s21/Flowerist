@@ -4,6 +4,8 @@ type EndpointName =
   | "FLOWERS_GET_URL"
   | "FLOWERS_POST_URL"
   | "FLOWERS_LOGIN_URL"
+  | "FLOWERS_FLORIST_LOGIN_URL"
+  | "FLOWERS_FLORIST_REGISTER_URL"
   | "FLOWERS_ADMIN_FLOWERS_URL";
 
 export class ConfigError extends Error {}
@@ -13,7 +15,12 @@ export function getEndpoint(name: EndpointName): string {
   const value = process.env[name]?.trim();
   if (value) return value;
 
-  if (name === "FLOWERS_LOGIN_URL" || name === "FLOWERS_ADMIN_FLOWERS_URL") {
+  if (
+    name === "FLOWERS_LOGIN_URL" ||
+    name === "FLOWERS_FLORIST_LOGIN_URL" ||
+    name === "FLOWERS_FLORIST_REGISTER_URL" ||
+    name === "FLOWERS_ADMIN_FLOWERS_URL"
+  ) {
     const catalogUrl = process.env.FLOWERS_GET_URL?.trim();
     if (catalogUrl) {
       let url: URL;
@@ -29,7 +36,12 @@ export function getEndpoint(name: EndpointName): string {
           `Define ${name} en .env.local porque FLOWERS_GET_URL no termina en /flowers.`,
         );
       }
-      const endpointPath = name === "FLOWERS_LOGIN_URL" ? "/auth/login" : "/admin/flowers";
+      const endpointPath = {
+        FLOWERS_LOGIN_URL: "/auth/login",
+        FLOWERS_FLORIST_LOGIN_URL: "/auth/florist/login",
+        FLOWERS_FLORIST_REGISTER_URL: "/auth/florist/register",
+        FLOWERS_ADMIN_FLOWERS_URL: "/admin/flowers",
+      }[name];
       url.pathname = `${path.slice(0, -"/flowers".length)}${endpointPath}`;
       url.search = "";
       url.hash = "";

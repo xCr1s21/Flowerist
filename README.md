@@ -18,13 +18,17 @@ Otros comandos: `npm run build`, `npm start`, `npm run typecheck`.
 |---|---|---|
 | `FLOWERS_GET_URL` | Sí | `GET` del catálogo de flores |
 | `FLOWERS_POST_URL` | Sí | URL de `POST /keepsakes/florist` en FlowersBackend |
-| `FLOWERS_LOGIN_URL` | No | URL de `POST /auth/login`; se deriva de `FLOWERS_GET_URL` si termina en `/flowers` |
+| `FLOWERS_LOGIN_URL` | No | URL de `POST /auth/login` para administración; se deriva de `FLOWERS_GET_URL` si termina en `/flowers` |
+| `FLOWERS_FLORIST_LOGIN_URL` | No | URL de `POST /auth/florist/login`; se deriva de `FLOWERS_GET_URL` si termina en `/flowers` |
+| `FLOWERS_FLORIST_REGISTER_URL` | No | URL de `POST /auth/florist/register`; se deriva de `FLOWERS_GET_URL` si termina en `/flowers` |
 | `FLOWERS_ADMIN_FLOWERS_URL` | No | URL de `POST /admin/flowers`; se deriva de `FLOWERS_GET_URL` si termina en `/flowers` |
 | `FLOWERS_API_TOKEN` | No | Se envía como `Authorization: Bearer …` |
 
-Las URLs se leen solo en el servidor: el navegador llama a `/api/flowers` y `/api/keepsakes`. La segunda ruta crea el recuerdo en FlowersBackend y devuelve su token; el QR generado contiene ese `claimToken`. El backend establece una expiración de 30 días.
+Las URLs se leen solo en el servidor: el navegador llama a `/api/flowers` y `/api/keepsakes`. Las rutas de florería están disponibles en `/florist/login` y `/florist/register`; el token JWT queda en una cookie `HttpOnly` y se reenvía desde el servidor al crear el obsequio. La persona que usa la aplicación no tiene que copiar ni enviar el token manualmente. El QR generado contiene el `claimToken` que devuelve FlowersBackend, con una expiración de 30 días.
 
 La administración se inicia en `/login`. El acceso usa `identifier` y `password` de `FLOWERS_LOGIN_URL`; solo una cuenta con rol `admin` puede entrar. El JWT se guarda en una cookie `HttpOnly` y se reenvía desde el servidor a `FLOWERS_ADMIN_FLOWERS_URL` al registrar una flor. El endpoint de administración debe aceptar los campos `slug`, `name`, `accentColor`, `imageUrl` y `spriteUrl` definidos por FlowersBackend.
+
+El endpoint `POST /keepsakes/florist` del backend requiere un JWT de florería y permisos `mid` o `high`. El registro crea cuentas con permiso `low`, por lo que un administrador debe habilitar el rango requerido antes de que esa florería pueda crear obsequios.
 
 En `/admin`, al elegir una imagen y un sprite se suben a Cloudinary desde el servidor (máximo 10 MB por archivo; JPG, PNG, WebP o GIF). Las URLs HTTPS devueltas por Cloudinary se rellenan automáticamente y se envían a `POST /admin/flowers` al guardar la flor. Configura `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API` (API key) y `CLOUDINARY_API_SECRET` en `.env.local`; el secreto nunca se envía al navegador.
 

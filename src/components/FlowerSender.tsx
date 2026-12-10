@@ -7,7 +7,7 @@ import { FlowerCatalog } from "./FlowerCatalog";
 import { CreateKeepsakeForm } from "./CreateKeepsakeForm";
 
 /** Contenedor: conecta catálogo (hook) + selección + formulario. */
-export function FlowerSender() {
+export function FlowerSender({ authenticated }: { authenticated: boolean }) {
   const { flowers, loading, error, reload } = useFlowers();
   const [selected, setSelected] = useState<Flower | null>(null);
 
@@ -28,7 +28,22 @@ export function FlowerSender() {
       </section>
 
       <aside className="lg:sticky lg:top-6">
-        <CreateKeepsakeForm flower={selected} />
+        {authenticated ? (
+          <CreateKeepsakeForm flower={selected} />
+        ) : (
+          <section className="rounded-2xl bg-surface p-5 ring-1 ring-line sm:p-6">
+            <h2 className="font-display text-xl font-semibold">Crear un obsequio</h2>
+            <p className="mt-2 text-sm text-muted">
+              Inicia sesión con tu cuenta de florería para crear un obsequio y generar su código QR.
+            </p>
+            <a
+              href="/florist/login"
+              className="mt-4 flex w-full justify-center rounded-lg bg-berry px-4 py-3 font-semibold text-white transition-colors hover:bg-berry/90"
+            >
+              Iniciar sesión
+            </a>
+          </section>
+        )}
       </aside>
     </div>
   );

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import { ConfigError, getEndpoint, upstreamHeaders } from "@/lib/config";
 import { validateCreateKeepsake } from "@/lib/validation";
 import type { CreateKeepsakePayload, KeepsakeClaim } from "@/types/flower";
@@ -11,6 +12,14 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 /** Crea un recuerdo en FlowersBackend sin exponer credenciales al navegador. */
 export async function POST(request: Request) {
+  const token = (await cookies()).get("flower_florist_token")?.value;
+  if (!token) {
+    return NextResponse.json(
+      { error: "Inicia sesión con tu cuenta de florería para crear un obsequio." },
+      { status: 401 },
+    );
+  }
+
   let body: Record<string, unknown>;
   try {
     const parsed: unknown = await request.json();
@@ -40,9 +49,11 @@ export async function POST(request: Request) {
   };
 
   try {
+    const headers = upstreamHeaders();
+    headers.Authorization = `Bearer ${token}`;
     const res = await fetch(getEndpoint("FLOWERS_POST_URL"), {
       method: "POST",
-      headers: upstreamHeaders(),
+      headers,
       body: JSON.stringify(payload),
       cache: "no-store",
     });
@@ -65,10 +76,20 @@ export async function POST(request: Request) {
           : typeof data === "object" && data !== null && "message" in data
             ? String((data as { message: unknown }).message)
             : undefined;
-      return NextResponse.json(
+      const response = NextResponse.json(
         { error: upstreamMessage ?? `La API rechazó la creación del recuerdo (estado ${res.status}).` },
-        { status: 502 },
+        { status: res.status >= 400 && res.status < 500 ? res.status : 502 },
       );
+      if (res.status === 401) {
+        response.cookies.set("flower_florist_token", "", {
+          httpOnly: true,
+          secure: process.env.NODE_ENV === "production",
+          sameSite: "strict",
+          path: "/",
+          maxAge: 0,
+        });
+      }
+      return response;
     }
 
     if (!isRecord(data) || typeof data.claimToken !== "string" || !data.claimToken.trim()) {
