@@ -102,7 +102,7 @@ export function AdminNotificationForm({ isFloristSession = false }: { isFloristS
 
           {scope === "global" ? (
             <p className="border-2 border-[#30281f] bg-[#fbf7ed] p-3 text-[8px]">
-              Se enviará a todos los usuarios de la plataforma.
+              Se guardará en la bandeja de todos los usuarios y se enviará como push a quienes tengan notificaciones habilitadas.
             </p>
           ) : (
             <label htmlFor="recipientUsername" className="block text-[7px] font-bold uppercase">

@@ -97,7 +97,10 @@ export async function POST(request: NextRequest) {
       recipientId = user.id;
     }
 
-    const upstream = await fetch(getEndpoint("FLOWERS_ADMIN_NOTIFICATIONS_URL"), {
+    const notificationsEndpoint = body.scope === "global"
+      ? "FLOWERS_ADMIN_GLOBAL_PUSH_URL"
+      : "FLOWERS_ADMIN_NOTIFICATIONS_URL";
+    const upstream = await fetch(getEndpoint(notificationsEndpoint), {
       method: "POST",
       headers: { ...headers, "Content-Type": "application/json" },
       body: JSON.stringify({
