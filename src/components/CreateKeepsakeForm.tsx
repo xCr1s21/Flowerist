@@ -9,7 +9,7 @@ import { KeepsakeQr } from "./KeepsakeQr";
 import { Spinner } from "./Spinner";
 
 const inputClass =
-  "mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-ink placeholder:text-muted/60 disabled:opacity-60";
+  "mt-1 h-9 w-full border-2 border-[#30281f] bg-[#fffaf0] px-2 py-1 text-[9px] text-ink placeholder:text-[#8b8172] disabled:opacity-60";
 
 export function CreateKeepsakeForm({ flower }: { flower: Flower | null }) {
   const [senderUsername, setSenderUsername] = useState("");
@@ -65,10 +65,10 @@ export function CreateKeepsakeForm({ flower }: { flower: Flower | null }) {
 
   return (
     <>
-      <form onSubmit={handleSubmit} noValidate className="space-y-4 rounded-2xl bg-surface p-5 ring-1 ring-line sm:p-6">
+      <form onSubmit={handleSubmit} noValidate className="border-2 border-[#30281f] bg-[#fffaf0] p-4">
         <div>
-          <h2 className="font-display text-xl font-semibold">Crear un recuerdo</h2>
-          <p className="mt-1 text-sm text-muted" aria-live="polite">
+          <h2 className="text-[9px] font-black uppercase">2. DATOS DEL QR</h2>
+          <p className="mt-1 text-[7px] text-muted" aria-live="polite">
             {flower ? (
               <>
                 Flor elegida: <strong className="text-berry">{flower.name}</strong>
@@ -80,19 +80,19 @@ export function CreateKeepsakeForm({ flower }: { flower: Flower | null }) {
           {errors.flowerId && <span className="mt-1 block text-sm text-danger">{errors.flowerId}</span>}
         </div>
 
-        <label className="block text-sm font-medium">
+        <label className="block text-[7px] font-bold uppercase">
           Nombre de usuario
           <input type="text" autoComplete="username" minLength={3} maxLength={25} placeholder="usuario" className={inputClass} {...field("senderUsername", setSenderUsername)} value={senderUsername} />
           {fieldError("senderUsername")}
         </label>
 
-        <label className="block text-sm font-medium">
+        <label className="block text-[7px] font-bold uppercase">
           Nombre visible
           <input type="text" autoComplete="name" maxLength={60} placeholder="Nombre que verá quien la reciba" className={inputClass} {...field("senderDisplayName", setSenderDisplayName)} value={senderDisplayName} />
           {fieldError("senderDisplayName")}
         </label>
 
-        <label className="block text-sm font-medium">
+        <label className="block text-[7px] font-bold uppercase">
           Mensaje
           <textarea rows={4} maxLength={300} placeholder="Escribe unas palabras para acompañar el recuerdo" className={inputClass} {...field("message", setMessage)} value={message} />
           {fieldError("message")}
@@ -101,14 +101,14 @@ export function CreateKeepsakeForm({ flower }: { flower: Flower | null }) {
         <button
           type="submit"
           disabled={!canSubmit}
-          className="flex w-full items-center justify-center gap-2 rounded-lg bg-berry px-4 py-3 font-semibold text-white transition-colors hover:bg-berry/90 disabled:cursor-not-allowed disabled:bg-line disabled:text-muted"
+          className="flex h-9 w-full items-center justify-center gap-2 border-0 bg-[#4f9e50] px-4 text-[8px] font-black text-white disabled:cursor-not-allowed disabled:bg-[#c9c3b7] disabled:text-[#77716a]"
         >
           {isLoading ? (
             <>
               <Spinner /> Creando recuerdo…
             </>
           ) : (
-            "Crear recuerdo y generar QR"
+            "CREAR QR"
           )}
         </button>
 

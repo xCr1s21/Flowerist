@@ -23,27 +23,27 @@ export function FloristSessionActions({ authenticated }: { authenticated: boolea
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+    <div className="flex items-center gap-2 text-[10px]">
       {authenticated ? (
         <>
-          <Link href="/admin" className="font-semibold text-berry hover:underline">
-            Registrar una flor
+          <Link href="/admin" className="border border-[#30281f] px-4 py-2 font-bold hover:bg-[#e7efd9]">
+            ACCESO QR
           </Link>
-          <button type="button" onClick={logout} className="font-semibold text-berry hover:underline">
-            Cerrar sesión de florería
+          <button type="button" onClick={logout} className="border border-[#30281f] px-4 py-2 font-bold hover:bg-[#e7efd9]">
+            CERRAR SESIÓN
           </button>
         </>
       ) : (
         <>
-          <Link href="/florist/login" className="font-semibold text-berry hover:underline">
-            Acceso de florería →
+          <Link href="/admin" className="border border-[#30281f] bg-[#4f9e50] px-4 py-2 font-bold text-white">
+            ACCESO QR
           </Link>
-          <Link href="/florist/register" className="font-semibold text-berry hover:underline">
-            Crear cuenta
+          <Link href="/florist/register" className="border border-[#30281f] px-4 py-2 font-bold">
+            REGISTRARSE
           </Link>
         </>
       )}
-      {error && <span role="alert" className="w-full text-danger">{error}</span>}
+      {error && <span role="alert" className="text-danger">{error}</span>}
     </div>
   );
 }

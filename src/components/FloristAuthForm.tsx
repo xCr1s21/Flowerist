@@ -5,9 +5,10 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Alert } from "@/components/Alert";
 import { Spinner } from "@/components/Spinner";
+import { PixelFlower } from "@/components/PixelFlower";
 
 const inputClass =
-  "mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-ink placeholder:text-muted/60";
+  "mt-1 h-9 w-full border-2 border-[#30281f] bg-[#fffaf0] px-2 py-1 text-[9px] text-ink placeholder:text-[#8b8172]";
 
 export function FloristAuthForm({ action }: { action: "login" | "register" }) {
   const router = useRouter();
@@ -55,85 +56,44 @@ export function FloristAuthForm({ action }: { action: "login" | "register" }) {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-lg items-center px-4 py-10 sm:px-6">
-      <section className="w-full rounded-2xl bg-surface p-6 shadow-sm ring-1 ring-line sm:p-8">
-        <Link href="/" className="text-sm font-semibold text-berry hover:underline">
-          ← Volver al catálogo
-        </Link>
-        <header className="mb-7 mt-6">
-          <p className="text-sm font-semibold uppercase tracking-wide text-leaf">Cuenta de florería</p>
-          <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight">
-            {isRegister ? "Crear cuenta" : "Iniciar sesión"}
-          </h1>
-          <p className="mt-2 text-muted">
-            {isRegister
-              ? "Registra tu florería para preparar obsequios."
-              : "Ingresa para preparar obsequios desde el catálogo."}
+    <main className="grid min-h-screen grid-cols-1 bg-[#fbf7ed] md:grid-cols-2">
+      <section className="relative hidden min-h-screen items-center justify-center overflow-hidden border-r-2 border-[#30281f] md:flex">
+        <div className="absolute left-1/2 top-[43%] w-[330px] -translate-x-1/2 -translate-y-1/2 text-center">
+          <div className="mx-auto flex items-end justify-center gap-7">
+            <PixelFlower slug="lila" className="h-[76px] w-[76px]" />
+            <PixelFlower slug="girasol" className="h-[76px] w-[76px]" />
+            <PixelFlower slug="rosa" className="h-[76px] w-[76px]" />
+          </div>
+          <div className="mt-2 h-2 bg-[#c68b52]" />
+          <h1 className="mt-4 text-[18px] font-black leading-[0.85]">INVENTARIO DE<br />RECUERDOS</h1>
+          <p className="mt-4 text-[7px] text-[#6b6256]">Cuando tus recuerdos florecen, floren por flor</p>
+        </div>
+      </section>
+
+      <section className="flex min-h-screen items-center justify-center px-6">
+        <div className="w-full max-w-[285px] border-2 border-[#30281f] bg-[#fffaf0] p-5">
+          <h1 className="text-[10px] font-black uppercase">{isRegister ? "Crear cuenta" : "Iniciar sesión"}</h1>
+          <form onSubmit={handleSubmit} className="mt-4 space-y-3">
+            <label className="block text-[7px] font-bold uppercase" htmlFor="florist-name">
+              Usuario
+              <input id="florist-name" name="name" type="text" autoComplete="organization" minLength={isRegister ? 3 : undefined} maxLength={25} required value={name} onChange={(event) => setName(event.target.value)} className={inputClass} />
+            </label>
+            <label className="block text-[7px] font-bold uppercase" htmlFor="florist-password">
+              Contraseña
+              <input id="florist-password" name="password" type="password" autoComplete={isRegister ? "new-password" : "current-password"} minLength={isRegister ? 8 : undefined} maxLength={72} required value={password} onChange={(event) => setPassword(event.target.value)} className={inputClass} />
+            </label>
+            {error && <Alert variant="error" title="Acceso">{error}</Alert>}
+            <button type="submit" disabled={isLoading} className="h-9 w-full bg-[#4f9e50] text-[8px] font-black text-white disabled:opacity-60">
+              {isLoading ? <><Spinner /> {isRegister ? "CREANDO" : "VERIFICANDO"}</> : isRegister ? "CREAR CUENTA" : "ENTRAR"}
+            </button>
+          </form>
+          <p className="mt-3 text-center text-[7px]">
+            {isRegister ? "¿Ya tienes cuenta?" : "¿Aún no tienes cuenta?"}{" "}
+            <Link href={isRegister ? "/florist/login" : "/florist/register"} className="font-bold underline">
+              {isRegister ? "Inicia sesión" : "Regístrate"}
+            </Link>
           </p>
-        </header>
-
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <label className="block text-sm font-medium" htmlFor="florist-name">
-            Nombre de la florería
-            <input
-              id="florist-name"
-              name="name"
-              type="text"
-              autoComplete="organization"
-              minLength={isRegister ? 3 : undefined}
-              maxLength={25}
-              required
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              className={inputClass}
-            />
-          </label>
-
-          <label className="block text-sm font-medium" htmlFor="florist-password">
-            Contraseña
-            <input
-              id="florist-password"
-              name="password"
-              type="password"
-              autoComplete={isRegister ? "new-password" : "current-password"}
-              minLength={isRegister ? 8 : undefined}
-              maxLength={72}
-              required
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              className={inputClass}
-            />
-          </label>
-
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-berry px-4 py-3 font-semibold text-white transition-colors hover:bg-berry/90 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {isLoading ? (
-              <><Spinner /> {isRegister ? "Creando cuenta…" : "Verificando…"}</>
-            ) : isRegister ? (
-              "Crear cuenta"
-            ) : (
-              "Entrar"
-            )}
-          </button>
-          {error && (
-            <Alert variant="error" title={isRegister ? "No se pudo crear la cuenta" : "No se pudo iniciar sesión"}>
-              {error}
-            </Alert>
-          )}
-        </form>
-
-        <p className="mt-6 text-center text-sm text-muted">
-          {isRegister ? "¿Ya tienes una cuenta?" : "¿Aún no tienes cuenta?"}{" "}
-          <Link
-            href={isRegister ? "/florist/login" : "/florist/register"}
-            className="font-semibold text-berry hover:underline"
-          >
-            {isRegister ? "Inicia sesión" : "Registra tu florería"}
-          </Link>
-        </p>
+        </div>
       </section>
     </main>
   );

@@ -152,25 +152,22 @@ export function AdminFlowerForm({ isFloristSession = false }: { isFloristSession
 
   return (
     <>
-      <div className="mb-8 flex items-start justify-between gap-4">
+      <div className="mb-4 flex items-start justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wide text-leaf">
-            {isFloristSession ? "Florería · rango high" : "Administración"}
-          </p>
-          <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight">Registrar una flor</h1>
-          <p className="mt-2 text-muted">Completa los datos de la flor para agregarla al catálogo.</p>
+          <h1 className="text-[16px] font-black uppercase">Nueva flor</h1>
+          <p className="mt-1 text-[8px] text-muted">Sube los sprites y define el nombre y estilos</p>
         </div>
         <button
           type="button"
           onClick={handleLogout}
           disabled={isLoading || uploading !== null}
-          className="shrink-0 rounded-lg border border-line px-3 py-2 text-sm font-medium hover:bg-surface"
+          className="shrink-0 border-2 border-[#30281f] px-3 py-2 text-[8px] font-bold hover:bg-surface"
         >
           Cerrar sesión
         </button>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-5 rounded-2xl bg-surface p-5 ring-1 ring-line sm:p-7">
+      <form onSubmit={handleSubmit} className="max-w-[580px] space-y-4 border-2 border-[#30281f] bg-[#fffaf0] p-5">
         <label className="block text-sm font-medium" htmlFor="name">
           Nombre
           <input

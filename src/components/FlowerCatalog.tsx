@@ -42,7 +42,7 @@ export function FlowerCatalog({ flowers, loading, error, selectedId, onSelect, o
   }
 
   return (
-    <ul className="grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 xl:grid-cols-3">
+    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
       {flowers.map((flower) => (
         <li key={String(flower.id)}>
           <FlowerCard flower={flower} selected={selectedId === flower.id} onSelect={onSelect} />

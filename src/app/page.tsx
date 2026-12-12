@@ -6,18 +6,15 @@ export default async function Home() {
   const authenticated = Boolean((await cookies()).get("flower_florist_token")?.value);
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-16">
-      <header className="mb-10 max-w-2xl">
-        <div className="mb-5 flex flex-wrap items-center gap-x-6 gap-y-3">
+    <main className="min-h-screen bg-[#fbf7ed]">
+      <header className="flex h-[54px] items-center justify-between border-b-2 border-[#30281f] bg-[#fffaf0] px-8">
+        <a href="/" className="flex items-center gap-2 font-bold text-[#3e3428]">
+          <span className="text-xl text-[#d79b32]">⚘</span>
+          <span>INVENTARIO DE RECUERDOS</span>
+        </a>
+        <div className="flex items-center gap-2">
           <FloristSessionActions authenticated={authenticated} />
-          <a href="/login" className="text-sm font-semibold text-berry hover:underline">
-            Administración →
-          </a>
         </div>
-        <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">Regala un recuerdo</h1>
-        <p className="mt-3 text-lg text-muted">
-          Elige una flor, personaliza el recuerdo y genera un código QR para compartirlo.
-        </p>
       </header>
       <FlowerSender authenticated={authenticated} />
     </main>

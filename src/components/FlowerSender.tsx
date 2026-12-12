@@ -12,11 +12,13 @@ export function FlowerSender({ authenticated }: { authenticated: boolean }) {
   const [selected, setSelected] = useState<Flower | null>(null);
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
-      <section aria-labelledby="catalog-title">
-        <h2 id="catalog-title" className="mb-5 font-display text-2xl font-semibold">
-          Catálogo
-        </h2>
+    <div className="grid min-h-[calc(100vh-54px)] grid-cols-1 md:grid-cols-[minmax(0,1fr)_310px]">
+      <section aria-labelledby="catalog-title" className="border-r-0 px-5 py-5 md:border-r-2 md:border-[#30281f] md:px-8">
+        <h1 id="catalog-title" className="mb-1 text-[20px] font-black uppercase">
+          CREAR QR
+        </h1>
+        <p className="mb-4 text-[9px] text-[#6b6256]">Elige una flor del catálogo y completa los datos del QR</p>
+        <p className="mb-2 text-[9px] font-bold">1. ELIGE UNA FLOR</p>
         <FlowerCatalog
           flowers={flowers}
           loading={loading}
@@ -27,20 +29,20 @@ export function FlowerSender({ authenticated }: { authenticated: boolean }) {
         />
       </section>
 
-      <aside className="lg:sticky lg:top-6">
+      <aside className="px-5 py-5 lg:px-8">
         {authenticated ? (
           <CreateKeepsakeForm flower={selected} />
         ) : (
-          <section className="rounded-2xl bg-surface p-5 ring-1 ring-line sm:p-6">
-            <h2 className="font-display text-xl font-semibold">Crear un obsequio</h2>
-            <p className="mt-2 text-sm text-muted">
+          <section className="border-2 border-[#30281f] bg-[#fffaf0] p-4">
+            <h2 className="text-[9px] font-black uppercase">2. DATOS DEL QR</h2>
+            <p className="mt-3 text-[8px] text-muted">
               Inicia sesión con tu cuenta de florería para crear un obsequio y generar su código QR.
             </p>
             <a
               href="/florist/login"
-              className="mt-4 flex w-full justify-center rounded-lg bg-berry px-4 py-3 font-semibold text-white transition-colors hover:bg-berry/90"
+              className="mt-4 flex h-9 w-full items-center justify-center bg-[#4f9e50] text-[8px] font-black text-white"
             >
-              Iniciar sesión
+              INICIAR SESIÓN
             </a>
           </section>
         )}
