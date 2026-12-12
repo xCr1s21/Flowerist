@@ -17,16 +17,16 @@ Otros comandos: `npm run build`, `npm start`, `npm run typecheck`.
 | Variable | Obligatoria | Uso |
 |---|---|---|
 | `FLOWERS_GET_URL` | Sí | `GET` del catálogo de flores |
-| `FLOWERS_POST_URL` | Sí | URL de `POST /keepsakes/florist` en FlowersBackend |
+| `FLOWERS_POST_URL` | No | URL de `POST /keepsakes/florist`; se deriva de `FLOWERS_GET_URL` si termina en `/flowers` |
 | `FLOWERS_LOGIN_URL` | No | URL de `POST /auth/login` para administración; se deriva de `FLOWERS_GET_URL` si termina en `/flowers` |
 | `FLOWERS_FLORIST_LOGIN_URL` | No | URL de `POST /auth/florist/login`; se deriva de `FLOWERS_GET_URL` si termina en `/flowers` |
 | `FLOWERS_FLORIST_REGISTER_URL` | No | URL de `POST /auth/florist/register`; se deriva de `FLOWERS_GET_URL` si termina en `/flowers` |
 | `FLOWERS_ADMIN_FLOWERS_URL` | No | URL de `POST /admin/flowers`; se deriva de `FLOWERS_GET_URL` si termina en `/flowers` |
 | `FLOWERS_API_TOKEN` | No | Se envía como `Authorization: Bearer …` |
 
-Las URLs se leen solo en el servidor: el navegador llama a `/api/flowers` y `/api/keepsakes`. Las rutas de florería están disponibles en `/florist/login` y `/florist/register`; el token JWT queda en una cookie `HttpOnly` y se reenvía desde el servidor al crear el obsequio. La persona que usa la aplicación no tiene que copiar ni enviar el token manualmente. El QR generado contiene el `claimToken` que devuelve FlowersBackend, con una expiración de 30 días.
+Las URLs se leen solo en el servidor: el navegador llama a `/api/flowers` y `/api/keepsakes`. La página principal muestra el inicio de sesión; luego, las cuentas de florería con permiso `mid` o `high` pueden crear recuerdos y las cuentas `admin` o de florería `high` pueden abrir `/admin`. Las rutas de florería también están disponibles en `/florist/login` y `/florist/register`; el token JWT queda en una cookie `HttpOnly` y se reenvía desde el servidor al crear el obsequio. La persona que usa la aplicación no tiene que copiar ni enviar el token manualmente. El QR generado contiene el `claimToken` que devuelve FlowersBackend, con una expiración de 30 días.
 
-La administración se inicia en `/login`. El acceso usa `identifier` y `password` de `FLOWERS_LOGIN_URL`; solo una cuenta con rol `admin` puede entrar. El JWT se guarda en una cookie `HttpOnly` y se reenvía desde el servidor a `FLOWERS_ADMIN_FLOWERS_URL` al registrar una flor. El endpoint de administración debe aceptar los campos `slug`, `name`, `accentColor`, `imageUrl` y `spriteUrl` definidos por FlowersBackend.
+El inicio de sesión usa `identifier` y `password` de `FLOWERS_LOGIN_URL`; acepta administradores y florerías con permiso `high`. El JWT se guarda en una cookie `HttpOnly` y se reenvía desde el servidor a `FLOWERS_ADMIN_FLOWERS_URL` al registrar una flor. El endpoint de administración acepta los campos `slug`, `name`, `accentColor`, `imageUrl` y `spriteUrl` definidos por FlowersBackend.
 
 El endpoint `POST /keepsakes/florist` del backend requiere un JWT de florería y permisos `mid` o `high`. El registro crea cuentas con permiso `low`, por lo que un administrador debe habilitar el rango requerido antes de que esa florería pueda crear obsequios.
 
@@ -34,11 +34,9 @@ En `/admin`, los usuarios administradores y las florerías con permiso `high` pu
 
 ## Información que falta para cerrar la integración
 
-1. URLs reales del catálogo y del endpoint `POST /keepsakes/florist`.
-2. Forma de la respuesta del GET. Hoy se acepta un arreglo, o un objeto con `flowers`, `data`, `items`, `results` o `catalog`.
-3. Nombres de campo de cada flor. Hoy se reconocen `id/_id/flowerId`, `name/title`, `image/imageUrl/photo…`, `description`. El ID debe ser el ObjectId de MongoDB (24 caracteres hexadecimales) que espera FlowersBackend. Si tu API usa otros nombres, edita las listas al inicio de `src/lib/normalize.ts`. Los demás atributos simples (precio, color…) se muestran automáticamente en la tarjeta.
-4. El endpoint de creación acepta `{ flowerId, message, senderUsername, senderDisplayName }` y debe responder con el `claimToken` y `claimExpiresAt`.
-5. El QR contiene el token de reclamación (no una URL de un sitio web).
+1. Define la URL desplegada de FlowersBackend en `FLOWERS_GET_URL`, por ejemplo `https://<host>/flowers`; las demás rutas se derivan de esa base cuando no tienen una variable específica.
+2. El catálogo del backend devuelve una lista de flores con `_id`, `name`, `imageUrl` y `spriteUrl`; el frontend usa `_id` como ObjectId y muestra el sprite cuando está disponible.
+3. La creación del recuerdo envía `{ flowerId, message, senderUsername, senderDisplayName }` a `POST /keepsakes/florist` y muestra el `claimToken` devuelto.
 
 ## Estructura
 

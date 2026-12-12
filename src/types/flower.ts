@@ -5,6 +5,7 @@ export interface Flower {
   id: FlowerId;
   name: string;
   imageUrl?: string;
+  spriteUrl?: string;
   description?: string;
   /** Cualquier otro atributo simple que entregue la API (precio, color, etc.). */
   attributes: Record<string, string>;

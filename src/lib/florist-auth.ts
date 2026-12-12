@@ -89,6 +89,25 @@ export async function handleFloristAuth(request: Request, action: AuthAction) {
       path: "/",
       maxAge: 60 * 60 * 24 * 7,
     });
+    const permissions = data.florist.permissions;
+    response.cookies.set(
+      "flower_florist_admin_access",
+      typeof permissions === "string" ? permissions : "",
+      {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      path: "/",
+      maxAge: typeof permissions === "string" ? 60 * 60 * 24 * 7 : 0,
+      },
+    );
+    response.cookies.set("flower_admin_token", "", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      path: "/",
+      maxAge: 0,
+    });
     return response;
   } catch (error) {
     const message = error instanceof ConfigError

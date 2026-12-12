@@ -16,6 +16,7 @@ export function getEndpoint(name: EndpointName): string {
   if (value) return value;
 
   if (
+    name === "FLOWERS_POST_URL" ||
     name === "FLOWERS_LOGIN_URL" ||
     name === "FLOWERS_FLORIST_LOGIN_URL" ||
     name === "FLOWERS_FLORIST_REGISTER_URL" ||
@@ -37,6 +38,7 @@ export function getEndpoint(name: EndpointName): string {
         );
       }
       const endpointPath = {
+        FLOWERS_POST_URL: "/keepsakes/florist",
         FLOWERS_LOGIN_URL: "/auth/login",
         FLOWERS_FLORIST_LOGIN_URL: "/auth/florist/login",
         FLOWERS_FLORIST_REGISTER_URL: "/auth/florist/register",

@@ -90,6 +90,13 @@ export async function POST(request: Request) {
         path: "/",
         maxAge: 60 * 60,
       });
+      response.cookies.set("flower_florist_admin_access", "", {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "strict",
+        path: "/",
+        maxAge: 0,
+      });
       response.cookies.set("flower_florist_token", "", {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
@@ -142,6 +149,13 @@ export async function POST(request: Request) {
 
     const response = NextResponse.json({ ok: true, role: "florist" });
     response.cookies.set("flower_florist_token", floristData.token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 7,
+    });
+    response.cookies.set("flower_florist_admin_access", "high", {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "strict",
