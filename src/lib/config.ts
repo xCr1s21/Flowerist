@@ -6,7 +6,9 @@ type EndpointName =
   | "FLOWERS_LOGIN_URL"
   | "FLOWERS_FLORIST_LOGIN_URL"
   | "FLOWERS_FLORIST_REGISTER_URL"
-  | "FLOWERS_ADMIN_FLOWERS_URL";
+  | "FLOWERS_ADMIN_FLOWERS_URL"
+  | "FLOWERS_ADMIN_NOTIFICATIONS_URL"
+  | "FLOWERS_USER_LOOKUP_URL";
 
 export class ConfigError extends Error {}
 
@@ -20,7 +22,9 @@ export function getEndpoint(name: EndpointName): string {
     name === "FLOWERS_LOGIN_URL" ||
     name === "FLOWERS_FLORIST_LOGIN_URL" ||
     name === "FLOWERS_FLORIST_REGISTER_URL" ||
-    name === "FLOWERS_ADMIN_FLOWERS_URL"
+    name === "FLOWERS_ADMIN_FLOWERS_URL" ||
+    name === "FLOWERS_ADMIN_NOTIFICATIONS_URL" ||
+    name === "FLOWERS_USER_LOOKUP_URL"
   ) {
     const catalogUrl = process.env.FLOWERS_GET_URL?.trim();
     if (catalogUrl) {
@@ -43,6 +47,8 @@ export function getEndpoint(name: EndpointName): string {
         FLOWERS_FLORIST_LOGIN_URL: "/auth/florist/login",
         FLOWERS_FLORIST_REGISTER_URL: "/auth/florist/register",
         FLOWERS_ADMIN_FLOWERS_URL: "/admin/flowers",
+        FLOWERS_ADMIN_NOTIFICATIONS_URL: "/admin/notifications",
+        FLOWERS_USER_LOOKUP_URL: "/users/by-username",
       }[name];
       url.pathname = `${path.slice(0, -"/flowers".length)}${endpointPath}`;
       url.search = "";

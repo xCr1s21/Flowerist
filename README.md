@@ -22,6 +22,7 @@ Otros comandos: `npm run build`, `npm start`, `npm run typecheck`.
 | `FLOWERS_FLORIST_LOGIN_URL` | No | URL de `POST /auth/florist/login`; se deriva de `FLOWERS_GET_URL` si termina en `/flowers` |
 | `FLOWERS_FLORIST_REGISTER_URL` | No | URL de `POST /auth/florist/register`; se deriva de `FLOWERS_GET_URL` si termina en `/flowers` |
 | `FLOWERS_ADMIN_FLOWERS_URL` | No | URL de `POST /admin/flowers`; se deriva de `FLOWERS_GET_URL` si termina en `/flowers` |
+| `FLOWERS_ADMIN_NOTIFICATIONS_URL` | No | URL de `POST /admin/notifications`; se deriva de `FLOWERS_GET_URL` si termina en `/flowers` |
 | `FLOWERS_API_TOKEN` | No | Se envía como `Authorization: Bearer …` |
 
 Las URLs se leen solo en el servidor: el navegador llama a `/api/flowers` y `/api/keepsakes`. La página principal muestra el inicio de sesión; luego, las cuentas de florería con permiso `mid` o `high` pueden crear recuerdos y las cuentas `admin` o de florería `high` pueden abrir `/admin`. Las rutas de florería también están disponibles en `/florist/login` y `/florist/register`; el token JWT queda en una cookie `HttpOnly` y se reenvía desde el servidor al crear el obsequio. La persona que usa la aplicación no tiene que copiar ni enviar el token manualmente. El QR generado contiene el `claimToken` que devuelve FlowersBackend, con una expiración de 30 días.
@@ -30,7 +31,7 @@ El inicio de sesión usa `identifier` y `password` de `FLOWERS_LOGIN_URL`; acept
 
 El endpoint `POST /keepsakes/florist` del backend requiere un JWT de florería y permisos `mid` o `high`. El registro crea cuentas con permiso `low`, por lo que un administrador debe habilitar el rango requerido antes de que esa florería pueda crear obsequios.
 
-En `/admin`, los usuarios administradores y las florerías con permiso `high` pueden registrar flores. Al elegir una imagen y un sprite se suben a Cloudinary desde el servidor (máximo 10 MB por archivo; JPG, PNG, WebP o GIF). Las URLs HTTPS devueltas por Cloudinary se rellenan automáticamente y se envían a `POST /admin/flowers` al guardar la flor. Configura `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API` (API key) y `CLOUDINARY_API_SECRET` en `.env.local`; el secreto nunca se envía al navegador.
+En `/admin`, los usuarios administradores y las florerías con permiso `high` pueden registrar flores y enviar avisos globales o a un usuario específico desde `/admin/notifications`. Al elegir la imagen, el sprite y el sprite de crecimiento se suben a Cloudinary desde el servidor (máximo 10 MB por archivo; JPG, PNG, WebP o GIF). El sprite de crecimiento es opcional en la API. Las URLs HTTPS devueltas por Cloudinary se rellenan automáticamente y se envían a `POST /admin/flowers` al guardar la flor. Configura `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API` (API key) y `CLOUDINARY_API_SECRET` en `.env.local`; el secreto nunca se envía al navegador.
 
 ## Información que falta para cerrar la integración
 

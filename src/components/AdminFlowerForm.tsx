@@ -21,25 +21,30 @@ export function AdminFlowerForm({ isFloristSession = false }: { isFloristSession
   const [accentColor, setAccentColor] = useState("#F4B99A");
   const [imageUrl, setImageUrl] = useState("");
   const [spriteUrl, setSpriteUrl] = useState("");
+  const [growthSpriteUrl, setGrowthSpriteUrl] = useState("");
   const [assetVersion, setAssetVersion] = useState("1");
   const [imageResizeMode, setImageResizeMode] = useState<ImageResizeMode>("contain");
   const [active, setActive] = useState(true);
   const [error, setError] = useState("");
   const [createdFlower, setCreatedFlower] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [uploading, setUploading] = useState<"image" | "sprite" | null>(null);
+  const [uploading, setUploading] = useState<"image" | "sprite" | "growthSprite" | null>(null);
   const [imageFileName, setImageFileName] = useState("");
   const [spriteFileName, setSpriteFileName] = useState("");
+  const [growthSpriteFileName, setGrowthSpriteFileName] = useState("");
 
-  async function uploadImage(file: File, kind: "image" | "sprite") {
+  async function uploadImage(file: File, kind: "image" | "sprite" | "growthSprite") {
     setError("");
     setCreatedFlower("");
     if (kind === "image") {
       setImageUrl("");
       setImageFileName("");
-    } else {
+    } else if (kind === "sprite") {
       setSpriteUrl("");
       setSpriteFileName("");
+    } else {
+      setGrowthSpriteUrl("");
+      setGrowthSpriteFileName("");
     }
     setUploading(kind);
     try {
@@ -71,9 +76,12 @@ export function AdminFlowerForm({ isFloristSession = false }: { isFloristSession
       if (kind === "image") {
         setImageUrl(data.url);
         setImageFileName(file.name);
-      } else {
+      } else if (kind === "sprite") {
         setSpriteUrl(data.url);
         setSpriteFileName(file.name);
+      } else {
+        setGrowthSpriteUrl(data.url);
+        setGrowthSpriteFileName(file.name);
       }
     } catch {
       setError("No se pudo conectar con Cloudinary. Inténtalo nuevamente.");
@@ -85,6 +93,11 @@ export function AdminFlowerForm({ isFloristSession = false }: { isFloristSession
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (isLoading || uploading) return;
+
+    if (!imageUrl || !spriteUrl) {
+      setError("Sube la imagen de la flor y el sprite para registrarla.");
+      return;
+    }
 
     setError("");
     setCreatedFlower("");
@@ -99,6 +112,7 @@ export function AdminFlowerForm({ isFloristSession = false }: { isFloristSession
           accentColor,
           imageUrl,
           spriteUrl,
+          ...(growthSpriteUrl ? { growthSpriteUrl } : {}),
           assetVersion: Number(assetVersion),
           imageResizeMode,
           active,
@@ -127,6 +141,10 @@ export function AdminFlowerForm({ isFloristSession = false }: { isFloristSession
       setName("");
       setImageUrl("");
       setSpriteUrl("");
+      setGrowthSpriteUrl("");
+      setImageFileName("");
+      setSpriteFileName("");
+      setGrowthSpriteFileName("");
     } catch {
       setError("No se pudo conectar con el servicio de administración. Inténtalo nuevamente.");
     } finally {
@@ -216,91 +234,45 @@ export function AdminFlowerForm({ isFloristSession = false }: { isFloristSession
           />
         </label>
 
-        <div>
-          <label htmlFor="imageFile" className="block text-sm font-medium">Imagen de la flor</label>
-          <label
-            htmlFor="imageFile"
-            className="relative mt-2 flex min-h-32 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-line bg-paper/60 px-5 py-6 text-center transition-colors hover:border-berry hover:bg-berry-soft/40 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60"
-          >
-            <input
-              id="imageFile"
-              name="imageFile"
-              type="file"
-              accept="image/jpeg,image/png,image/webp,image/gif"
-              onChange={(event) => {
-                const file = event.target.files?.[0];
-                if (file) void uploadImage(file, "image");
-                event.target.value = "";
-              }}
-              className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-              disabled={isLoading || uploading !== null}
-            />
-            <span className="font-semibold text-berry">
-              {uploading === "image" ? "Subiendo imagen…" : imageFileName || "Elegir archivo de imagen"}
-            </span>
-            <span className="mt-1 text-sm text-muted">Haz clic aquí · JPG, PNG, WebP o GIF · máximo 10 MB</span>
-            {uploading === "image" && <span className="mt-2"><Spinner /></span>}
-          </label>
-        </div>
-
-        <label className="block text-sm font-medium" htmlFor="imageUrl">
-          URL de imagen en Cloudinary
-          <input
-            id="imageUrl"
-            name="imageUrl"
-            type="url"
-            placeholder="Se completa al subir la imagen"
-            required
-            value={imageUrl}
-            onChange={(event) => setImageUrl(event.target.value)}
-            className={inputClass}
-            disabled={isLoading || uploading !== null}
-            readOnly
-          />
-        </label>
-
-        <div>
-          <label htmlFor="spriteFile" className="block text-sm font-medium">Sprite de la flor</label>
-          <label
-            htmlFor="spriteFile"
-            className="relative mt-2 flex min-h-32 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-line bg-paper/60 px-5 py-6 text-center transition-colors hover:border-berry hover:bg-berry-soft/40 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60"
-          >
-            <input
-              id="spriteFile"
-              name="spriteFile"
-              type="file"
-              accept="image/jpeg,image/png,image/webp,image/gif"
-              onChange={(event) => {
-                const file = event.target.files?.[0];
-                if (file) void uploadImage(file, "sprite");
-                event.target.value = "";
-              }}
-              className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-              disabled={isLoading || uploading !== null}
-            />
-            <span className="font-semibold text-berry">
-              {uploading === "sprite" ? "Subiendo sprite…" : spriteFileName || "Elegir archivo de sprite"}
-            </span>
-            <span className="mt-1 text-sm text-muted">Haz clic aquí · JPG, PNG, WebP o GIF · máximo 10 MB</span>
-            {uploading === "sprite" && <span className="mt-2"><Spinner /></span>}
-          </label>
-        </div>
-
-        <label className="block text-sm font-medium" htmlFor="spriteUrl">
-          URL del sprite en Cloudinary
-          <input
-            id="spriteUrl"
-            name="spriteUrl"
-            type="url"
-            placeholder="Se completa al subir el sprite"
-            required
-            value={spriteUrl}
-            onChange={(event) => setSpriteUrl(event.target.value)}
-            className={inputClass}
-            disabled={isLoading || uploading !== null}
-            readOnly
-          />
-        </label>
+        <fieldset>
+          <legend className="text-[8px] font-black uppercase">Sprites (3)</legend>
+          <div className="mt-2 grid grid-cols-1 gap-2 min-[440px]:grid-cols-3">
+            {([
+              { id: "imageFile", kind: "image", title: "IMAGEN", fileName: imageFileName, url: imageUrl },
+              { id: "spriteFile", kind: "sprite", title: "SPRITE 1", fileName: spriteFileName, url: spriteUrl },
+              { id: "growthSpriteFile", kind: "growthSprite", title: "CRECIMIENTO", fileName: growthSpriteFileName, url: growthSpriteUrl },
+            ] as const).map(({ id, kind, title, fileName, url }) => (
+              <label
+                key={id}
+                htmlFor={id}
+                className={`relative flex min-h-24 cursor-pointer flex-col items-center justify-center border-2 border-dashed px-2 py-3 text-center hover:border-[#4f9e50] ${
+                  url ? "border-[#4f9e50] bg-[#edf5e6]" : "border-[#8b8172] bg-[#fffaf0]"
+                } has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60`}
+              >
+                <input
+                  id={id}
+                  name={id}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    if (file) void uploadImage(file, kind);
+                    event.target.value = "";
+                  }}
+                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                  disabled={isLoading || uploading !== null}
+                />
+                <span className="text-[7px] font-black">{uploading === kind ? "SUBIENDO…" : title}</span>
+                <span className="mt-1 text-[7px] text-muted">
+                  {fileName || (kind === "growthSprite" ? "Sprite de crecimiento" : "Seleccionar PNG")}
+                </span>
+                <span className="mt-1 text-[6px] text-muted">{url ? "CARGADO" : "+"}</span>
+                {uploading === kind && <span className="mt-1"><Spinner /></span>}
+              </label>
+            ))}
+          </div>
+          <p className="mt-2 text-[7px] text-muted">PNG recomendado · JPG, PNG, WebP o GIF · máximo 10 MB por archivo.</p>
+        </fieldset>
 
         <div className="grid gap-5 sm:grid-cols-2">
           <label className="block text-sm font-medium" htmlFor="assetVersion">
